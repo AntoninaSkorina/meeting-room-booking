@@ -45,9 +45,8 @@ export function ConfirmDialog({
       role="presentation"
     >
       <button
-        type="button"
         aria-label="Закрыть диалог"
-        className="absolute inset-0 h-full w-full cursor-default"
+        className="absolute inset-0 z-0 h-full w-full cursor-default"
         onClick={() => {
           if (!loading) onCancel();
         }}
@@ -58,7 +57,7 @@ export function ConfirmDialog({
         aria-modal="true"
         aria-labelledby="confirm-title"
         aria-describedby={description ? 'confirm-desc' : undefined}
-        className="w-full max-w-sm rounded bg-white p-5 shadow-xl"
+        className="relative z-10 w-full max-w-sm rounded bg-white p-5 shadow-xl"
       >
         <h2 id="confirm-title" className="text-lg font-semibold text-gray-900">
           {title}

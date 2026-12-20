@@ -119,7 +119,7 @@ export function BookingForm({
   return (
     <form onSubmit={submit} className="space-y-4" noValidate>
       <div>
-        <label htmlFor="f-date" className="mb-1 block text-sm font-medium text-gray-700">
+        <label htmlFor="date" className="mb-1 block text-sm font-medium text-gray-700">
           Дата
         </label>
         <Controller
@@ -136,7 +136,7 @@ export function BookingForm({
           )}
         />
         {errors.date && (
-          <p id="f-date-err" role="alert" className="mt-1 text-sm text-red-600">
+          <p id="date-err" role="alert" className="mt-1 text-sm text-red-600">
             {errors.date.message}
           </p>
         )}
@@ -182,16 +182,18 @@ export function BookingForm({
             ))}
           </select>
         </div>
-        {errors.start && (
-          <p id="f-start-err" role="alert" className="col-span-full mt-1 text-sm text-red-600">
-            {errors.start.message}
-          </p>
-        )}
-        {errors.end && (
-          <p id="f-end-err" role="alert" className="col-span-full mt-1 text-sm text-red-600">
-            {errors.end.message}
-          </p>
-        )}
+        <div className="col-span-full">
+          {errors.start && (
+            <p id="f-start-err" role="alert" className="mt-1 text-sm text-red-600">
+              {errors.start.message}
+            </p>
+          )}
+          {errors.end && (
+            <p id="f-end-err" role="alert" className="mt-1 text-sm text-red-600">
+              {errors.end.message}
+            </p>
+          )}
+        </div>
       </div>
 
       <div>

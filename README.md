@@ -225,6 +225,6 @@ README и проверка сценариев — ~30 мин.
 ## Ссылки
 Репозиторий: https://github.com/AntoninaSkorina/meeting-room-booking
 
-Деплой: <ссылка на Vercel>
+Деплой: https://meeting-room-booking-gold.vercel.app/
 
 Чат с AI: AI_CHAT.md

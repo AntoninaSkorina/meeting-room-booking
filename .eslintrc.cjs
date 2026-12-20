@@ -42,11 +42,5 @@ module.exports = {
     'prefer-const': 'error',
     'jsx-a11y/no-autofocus': 'off',
   },
-  ignorePatterns: [
-    'node_modules',
-    '.next',
-    'out',
-    'coverage',
-    'next-env.d.ts',
-  ],
+  ignorePatterns: ['node_modules', '.next', 'out', 'coverage', 'next-env.d.ts'],
 };

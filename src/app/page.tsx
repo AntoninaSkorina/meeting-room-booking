@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { BookingCalendar } from '@/components/BookingCalendar';
 import { BookingList } from '@/components/BookingList';
 import { BookingDialog } from '@/components/BookingDialog';
@@ -29,6 +29,12 @@ export default function HomePage() {
   // Прошедшая ли выбранная дата
   const today = getTodayString();
   const isPastDate = date < today;
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = window.setTimeout(() => setToast(null), 5000);
+    return () => window.clearTimeout(timer);
+  }, [toast]);
 
   // ... openCreate / openEdit / closeDialog / submit / confirmDelete ...
 
@@ -78,7 +84,7 @@ export default function HomePage() {
           const conflictingText = e.conflicting
             ? ` (${e.conflicting.start}–${e.conflicting.end})`
             : '';
-          setServerError(`${e.message}${conflictingText}. Список обновлён.`);
+          setServerError(`${e.message}${conflictingText}. Выберите другое время.`);
           setToast('Слот уже занят — список броней обновлён');
         } else {
           setServerError(null);
