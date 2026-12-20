@@ -1,0 +1,74 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  @apply bg-gray-50 text-gray-900 antialiased;
+}
+
+/* Календарь react-day-picker v9: тёмно-синий акцент */
+.rdp-root {
+  --rdp-accent-color: #172f73; /* brand-600 */
+  --rdp-accent-background-color: #eef3fb; /* brand-50 */
+  --rdp-today-color: #172f73;
+  --rdp-day_button-border-radius: 4px;
+}
+
+/* Выбранный день — тёмно-синий фон, белый текст */
+.rdp-root .rdp-selected .rdp-day_button {
+  background-color: #172f73 !important;
+  color: #ffffff !important;
+  border-color: #172f73 !important;
+}
+
+/* Сегодня (если не выбран) — тёмно-синяя рамка */
+.rdp-root .rdp-today:not(.rdp-selected) .rdp-day_button {
+  border: 1px solid #172f73;
+  color: #172f73;
+}
+
+/* Стрелки навигации по месяцам — тёмно-синие */
+.rdp-root .rdp-chevron {
+  fill: #172f73;
+  stroke: #172f73;
+}
+
+/* Кнопки-стрелки (если рендерятся как button с svg) */
+.rdp-root button svg {
+  color: #172f73;
+}
+
+/* Активный/наведённый день */
+.rdp-root .rdp-day_button:hover:not([disabled]) {
+  background-color: #eef3fb;
+  color: #172f73;
+}
+
+/* Мобильная адаптация */
+@media (max-width: 380px) {
+  .rdp-root {
+    font-size: 0.8125rem;
+  }
+  .rdp-root .rdp-day_button {
+    width: 2rem;
+    height: 2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
