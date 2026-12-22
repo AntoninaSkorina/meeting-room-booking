@@ -16,29 +16,43 @@ export function useBookings(date: string) {
   });
 }
 
-export function useBookingMutations(date: string) {
-  const qc = useQueryClient();
+type UpdateArgs = {
+  id: string;
+  input: BookingInput;
+  /** Дата, на которой бронь была до редактирования (если дата менялась) */
+  previousDate?: string;
+};
 
-  const invalidate = () => qc.invalidateQueries({ queryKey: bookingsQueryKey(date) });
+export function useBookingMutations() {
+  const qc = useQueryClient();
+  const invalidateDate = (date?: string) => {
+    if (date) qc.invalidateQueries({ queryKey: bookingsQueryKey(date) });
+  };
 
   const create = useMutation({
     mutationFn: (input: BookingInput) => bookingsApi.create(input),
-    onSuccess: invalidate,
-    // при ошибке (включая 409) тоже рефетчим — правило 8
-    onError: invalidate,
+    // успех: инвалидируем дату новой брони
+    onSuccess: (_b, input) => invalidateDate(input.date),
+    // ошибка: сервер мог измениться — инвалидируем затронутую дату
+    onError: (_e, input) => invalidateDate(input.date),
   });
 
   const update = useMutation({
-    mutationFn: ({ id, input }: { id: string; input: BookingInput }) =>
-      bookingsApi.update(id, input),
-    onSuccess: invalidate,
-    onError: invalidate,
+    mutationFn: ({ id, input }: UpdateArgs) => bookingsApi.update(id, input),
+    onSuccess: (_b, { input, previousDate }) => {
+      invalidateDate(input.date);
+      if (previousDate && previousDate !== input.date) invalidateDate(previousDate);
+    },
+    onError: (_e, { input, previousDate }) => {
+      invalidateDate(input.date);
+      if (previousDate && previousDate !== input.date) invalidateDate(previousDate);
+    },
   });
 
   const remove = useMutation({
-    mutationFn: (id: string) => bookingsApi.remove(id),
-    onSuccess: invalidate,
-    onError: invalidate,
+    mutationFn: ({ id }: { id: string; date: string }) => bookingsApi.remove(id),
+    onSuccess: (_v, { date }) => invalidateDate(date),
+    onError: (_e, { date }) => invalidateDate(date),
   });
 
   return { create, update, remove };

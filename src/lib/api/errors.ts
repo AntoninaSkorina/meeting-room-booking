@@ -48,3 +48,41 @@ export class NetworkError extends Error {
 export function isApiError(e: unknown): e is ApiError {
   return e instanceof ApiError;
 }
+
+export function getErrorInfo(e: unknown): { message: string; fieldErrors: ValidationErrorItem[] } {
+  if (e instanceof ConflictError) {
+    const range = e.conflicting ? ` (${e.conflicting.start}–${e.conflicting.end})` : '';
+    return {
+      message: `Слот уже занят${range}. Список броней обновлён — выберите другое время.`,
+      fieldErrors: e.errors ?? [],
+    };
+  }
+  if (e instanceof ValidationError) {
+    return {
+      message: e.message || 'Проверьте данные формы',
+      fieldErrors: e.errors ?? [],
+    };
+  }
+  if (e instanceof NotFoundError) {
+    return {
+      message: 'Бронирование не найдено — возможно, оно уже удалено. Список обновлён.',
+      fieldErrors: [],
+    };
+  }
+  if (e instanceof NetworkError) {
+    return {
+      message: 'Нет связи с сервером. Проверьте подключение и попробуйте ещё раз.',
+      fieldErrors: [],
+    };
+  }
+  if (e instanceof ApiError) {
+    return {
+      message: e.message || `Ошибка сервера (${e.status}). Попробуйте ещё раз.`,
+      fieldErrors: e.errors ?? [],
+    };
+  }
+  return {
+    message: 'Не удалось сохранить бронирование. Попробуйте ещё раз.',
+    fieldErrors: [],
+  };
+}

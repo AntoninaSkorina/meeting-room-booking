@@ -7,7 +7,7 @@ import { BookingDialog } from '@/components/BookingDialog';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { Button } from '@/components/ui/Button';
 import { useBookingMutations, useBookings } from '@/hooks/useBookings';
-import { isApiError } from '@/lib/api/errors';
+import { getErrorInfo } from '@/lib/api/errors';
 import type { Booking, BookingInput, ValidationErrorItem } from '@/lib/api/types';
 import { getTodayString } from '@/lib/domain/time';
 
@@ -21,22 +21,18 @@ export default function HomePage() {
   const [pendingDelete, setPendingDelete] = useState<Booking | null>(null);
 
   const { data, isLoading, isError, refetch } = useBookings(date);
-  const { create, update, remove } = useBookingMutations(date);
+  const { create, update, remove } = useBookingMutations();
 
   const bookings = data ?? [];
   const submitting = create.isPending || update.isPending;
-
-  // Прошедшая ли выбранная дата
   const today = getTodayString();
   const isPastDate = date < today;
 
   useEffect(() => {
     if (!toast) return;
-    const timer = window.setTimeout(() => setToast(null), 5000);
-    return () => window.clearTimeout(timer);
+    const t = window.setTimeout(() => setToast(null), 5000);
+    return () => window.clearTimeout(t);
   }, [toast]);
-
-  // ... openCreate / openEdit / closeDialog / submit / confirmDelete ...
 
   const openCreate = () => {
     if (isPastDate) return;
@@ -67,31 +63,26 @@ export default function HomePage() {
     setServerFieldErrors([]);
     try {
       if (editing) {
-        await update.mutateAsync({ id: editing.id, input });
+        await update.mutateAsync({
+          id: editing.id,
+          input,
+          previousDate: editing.date,
+        });
       } else {
         await create.mutateAsync(input);
       }
+      // Переключаем страницу на дату из формы
+      if (input.date !== date) setDate(input.date);
       setDialogOpen(false);
       setEditing(undefined);
       setToast('Бронирование сохранено');
     } catch (e) {
-      if (isApiError(e)) {
-        const fieldErrors = e.errors ?? [];
-        setServerFieldErrors(fieldErrors);
-
-        const hasFormLevel = fieldErrors.some((fe) => fe.field === 'form');
-        if (e.code === 'CONFLICT' || hasFormLevel) {
-          const conflictingText = e.conflicting
-            ? ` (${e.conflicting.start}–${e.conflicting.end})`
-            : '';
-          setServerError(`${e.message}${conflictingText}. Выберите другое время.`);
-          setToast('Слот уже занят — список броней обновлён');
-        } else {
-          setServerError(null);
-        }
-      } else {
-        setServerError('Не удалось сохранить бронирование');
-      }
+      const { message, fieldErrors } = getErrorInfo(e);
+      setServerError(message);
+      setServerFieldErrors(fieldErrors);
+      // Показываем список именно затронутой даты, даже при ошибке
+      if (input.date !== date) setDate(input.date);
+      setToast(message);
     }
   };
 
@@ -104,10 +95,11 @@ export default function HomePage() {
     if (!pendingDelete) return;
     const target = pendingDelete;
     try {
-      await remove.mutateAsync(target.id);
+      await remove.mutateAsync({ id: target.id, date: target.date });
       setToast('Бронирование удалено');
     } catch (e) {
-      setToast(isApiError(e) ? e.message : 'Не удалось удалить');
+      const { message } = getErrorInfo(e);
+      setToast(message);
     } finally {
       setPendingDelete(null);
     }
